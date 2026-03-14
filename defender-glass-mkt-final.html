@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MKT Director AI — Defender Glass Los Cabos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500;600;700&family=Montserrat+Alternates:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --white: #ffffff;
+    --off-white: #e8e8e8;
+    --muted: #666666;
+    --muted2: #444444;
+    --accent: #c8a96e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --accent-border: rgba(200,169,110,0.3);
+    --success: #5a9e6f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--off-white);
+    font-family: 'Montserrat', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; bottom: 0;
+    left: 280px;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent-border) 30%, var(--accent-border) 70%, transparent);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  header {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 40px;
+    height: 68px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .logo-wrap { display: flex; align-items: center; gap: 20px; }
+  .brand-name {
+    font-family: 'Montserrat Alternates', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--white);
+  }
+  .divider-vert { width: 1px; height: 28px; background: var(--border-hover); }
+  .tool-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 300; color: var(--accent); letter-spacing: 1px;
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border: 1px solid var(--border); border-radius: 2px;
+    font-size: 10px; font-weight: 500; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .dot-live {
+    width: 6px; height: 6px; background: var(--success);
+    border-radius: 50%; animation: blink 2.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .layout {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 280px 1fr;
+    height: calc(100vh - 68px);
+  }
+
+  .sidebar {
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 0; }
+
+  .sidebar-block { padding: 24px 20px; border-bottom: 1px solid var(--border); }
+  .block-label {
+    font-size: 9px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--muted2); margin-bottom: 14px;
+  }
+
+  .mode-item {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; padding: 10px 12px;
+    background: transparent; border: none; border-radius: 2px;
+    color: var(--muted); font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 400; letter-spacing: 0.5px;
+    cursor: pointer; transition: all 0.15s; text-align: left; margin-bottom: 2px;
+  }
+  .mode-item:hover { background: rgba(255,255,255,0.03); color: var(--off-white); }
+  .mode-item.active {
+    background: var(--accent-dim); color: var(--accent);
+    border-left: 2px solid var(--accent); padding-left: 10px;
+  }
+  .mode-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .info-key { font-size: 10px; color: var(--muted); }
+  .info-val { font-size: 10px; color: var(--off-white); font-weight: 500; text-align: right; max-width: 60%; }
+
+  .channel-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .ch-tag {
+    padding: 3px 9px; border: 1px solid var(--border-hover); border-radius: 1px;
+    font-size: 9px; font-weight: 500; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .ch-tag.gold { border-color: var(--accent-border); color: var(--accent); }
+
+  .partner-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 2px; margin-bottom: 6px;
+  }
+  .partner-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .partner-name { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+  .chat-panel { display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+
+  .quick-bar {
+    display: flex; border-bottom: 1px solid var(--border);
+    overflow-x: auto; background: var(--surface);
+  }
+  .quick-bar::-webkit-scrollbar { height: 0; }
+
+  .qb-btn {
+    padding: 14px 20px; background: transparent;
+    border: none; border-right: 1px solid var(--border);
+    color: var(--muted); font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 500; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer; white-space: nowrap;
+    transition: all 0.15s; position: relative;
+  }
+  .qb-btn::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: var(--accent); opacity: 0; transition: opacity 0.15s;
+  }
+  .qb-btn:hover { color: var(--off-white); background: rgba(255,255,255,0.02); }
+  .qb-btn.active { color: var(--accent); background: var(--accent-dim); }
+  .qb-btn.active::after { opacity: 1; }
+
+  .messages {
+    flex: 1; overflow-y: auto; padding: 32px 40px;
+    display: flex; flex-direction: column; gap: 24px; scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 3px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border-hover); }
+
+  .welcome {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; flex: 1; text-align: center;
+    gap: 28px; padding: 40px 20px; min-height: 400px;
+  }
+  .welcome-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); }
+  .welcome-title { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--white); line-height: 1.1; }
+  .welcome-title span { color: var(--accent); font-style: italic; }
+  .welcome-sub { font-size: 13px; color: var(--muted); max-width: 420px; line-height: 1.7; font-weight: 300; }
+  .welcome-line { width: 60px; height: 1px; background: linear-gradient(to right, transparent, var(--accent), transparent); }
+
+  .suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 580px; }
+  .sug-btn {
+    padding: 16px 18px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 2px; color: var(--off-white); font-family: 'Montserrat', sans-serif;
+    font-size: 12px; cursor: pointer; text-align: left; transition: all 0.2s; line-height: 1.5;
+  }
+  .sug-btn:hover { border-color: var(--accent-border); background: var(--accent-dim); transform: translateY(-1px); }
+  .sug-label { display: block; font-size: 9px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+
+  .msg { display: flex; gap: 14px; animation: fadeSlide 0.25s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 70%; }
+  .msg.ai { max-width: 85%; }
+
+  .msg-av {
+    width: 32px; height: 32px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0; margin-top: 2px;
+  }
+  .msg.ai .msg-av { background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--accent); }
+  .msg.user .msg-av { background: var(--surface2); border: 1px solid var(--border); }
+
+  .msg-body { padding: 14px 18px; font-size: 13px; line-height: 1.7; border-radius: 2px; }
+  .msg.ai .msg-body { background: var(--surface); border: 1px solid var(--border); color: var(--off-white); border-top-left-radius: 0; }
+  .msg.user .msg-body { background: var(--accent-dim); border: 1px solid var(--accent-border); color: var(--off-white); border-top-right-radius: 0; }
+  .msg-body strong { color: var(--white); font-weight: 600; }
+  .msg-body em { color: var(--accent); font-style: normal; }
+  .msg-body .sec { display: block; font-size: 9px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--accent-border); }
+  .msg-body ul { margin: 8px 0 8px 16px; }
+  .msg-body li { margin-bottom: 4px; }
+  .msg-body .hr { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .typing-wrap { display: flex; gap: 14px; animation: fadeSlide 0.25s ease; }
+  .typing-bubble {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 2px; border-top-left-radius: 0;
+  }
+  .t-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; animation: tdot 1.4s infinite; }
+  .t-dot:nth-child(2){animation-delay:0.2s} .t-dot:nth-child(3){animation-delay:0.4s}
+  @keyframes tdot { 0%,80%,100%{transform:scale(1);opacity:0.3} 40%{transform:scale(1.3);opacity:1} }
+  .t-text { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+
+  .input-zone { padding: 16px 40px 24px; background: var(--bg); border-top: 1px solid var(--border); }
+  .lang-row { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 10px; }
+  .lang-btn {
+    padding: 4px 12px; background: transparent; border: 1px solid transparent;
+    border-radius: 1px; color: var(--muted); font-family: 'Montserrat', sans-serif;
+    font-size: 10px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.15s;
+  }
+  .lang-btn.active { border-color: var(--accent-border); color: var(--accent); background: var(--accent-dim); }
+
+  .input-box {
+    display: flex; gap: 12px; align-items: flex-end;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 2px; padding: 12px 16px; transition: border-color 0.15s;
+  }
+  .input-box:focus-within { border-color: rgba(200,169,110,0.35); }
+
+  #userInput {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--white); font-family: 'Montserrat', sans-serif;
+    font-size: 13px; font-weight: 300; resize: none;
+    min-height: 20px; max-height: 120px; line-height: 1.6;
+  }
+  #userInput::placeholder { color: var(--muted2); }
+
+  .send-btn {
+    width: 36px; height: 36px; background: var(--accent);
+    border: none; border-radius: 2px; color: var(--bg);
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0;
+  }
+  .send-btn:hover { background: #d4b87a; transform: scale(1.03); }
+  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  .input-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 2px; }
+  .footer-info { font-size: 9px; color: var(--muted2); letter-spacing: 1px; text-transform: uppercase; }
+  .footer-hint { font-size: 9px; color: var(--muted2); }
+
+  @media (max-width: 760px) {
+    body::before { display: none; }
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .messages { padding: 20px; }
+    .input-zone { padding: 12px 20px 20px; }
+    header { padding: 0 20px; }
+    .welcome-title { font-size: 32px; }
+    .suggestions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-wrap">
+    <span class="brand-name">Defender Glass</span>
+    <div class="divider-vert"></div>
+    <span class="tool-name">Director de Marketing AI</span>
+  </div>
+  <div class="status-pill">
+    <div class="dot-live"></div>
+    Online
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-block">
+      <div class="block-label">Módulos</div>
+      <button class="mode-item active" onclick="setMode('copy',this)"><span class="mode-icon">✍</span> Copy &amp; Contenido</button>
+      <button class="mode-item" onclick="setMode('strategy',this)"><span class="mode-icon">◎</span> Estrategia de Campaña</button>
+      <button class="mode-item" onclick="setMode('market',this)"><span class="mode-icon">◈</span> Análisis de Mercado</button>
+      <button class="mode-item" onclick="setMode('social',this)"><span class="mode-icon">◻</span> Redes Sociales</button>
+      <button class="mode-item" onclick="setMode('ads',this)"><span class="mode-icon">▷</span> Scripts de Ads</button>
+      <button class="mode-item" onclick="setMode('email',this)"><span class="mode-icon">◁</span> Email / WhatsApp</button>
+      <button class="mode-item" onclick="setMode('brand',this)"><span class="mode-icon">◇</span> Branding &amp; Voz</button>
+    </div>
+    <div class="sidebar-block">
+      <div class="block-label">Marca</div>
+      <div class="info-row"><span class="info-key">Empresa</span><span class="info-val">Defender Glass Los Cabos</span></div>
+      <div class="info-row"><span class="info-key">Producto</span><span class="info-val">Solar Gard · Saint-Gobain</span></div>
+      <div class="info-row"><span class="info-key">Mercado</span><span class="info-val">BCS · Lujo · Residencial</span></div>
+      <div class="info-row"><span class="info-key">Tel</span><span class="info-val">52 5522784717</span></div>
+    </div>
+    <div class="sidebar-block">
+      <div class="block-label">Canales Activos</div>
+      <div class="channel-row">
+        <span class="ch-tag gold">Instagram</span>
+        <span class="ch-tag gold">Facebook</span>
+        <span class="ch-tag gold">Google Ads</span>
+        <span class="ch-tag gold">TikTok</span>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="block-label">Líneas de Producto</div>
+      <div class="channel-row">
+        <span class="ch-tag">Control Solar</span>
+        <span class="ch-tag">Seguridad</span>
+        <span class="ch-tag">Privacidad</span>
+        <span class="ch-tag">Residencial</span>
+        <span class="ch-tag">Comercial</span>
+      </div>
+    </div>
+    <div class="sidebar-block">
+      <div class="block-label">Socios</div>
+      <div class="partner-item"><div class="partner-dot"></div><span class="partner-name">Defender Glass</span></div>
+      <div class="partner-item"><div class="partner-dot"></div><span class="partner-name">Solar Gard</span></div>
+      <div class="partner-item"><div class="partner-dot"></div><span class="partner-name">Saint-Gobain</span></div>
+    </div>
+  </aside>
+
+  <div class="chat-panel">
+    <div class="quick-bar">
+      <button class="qb-btn active" onclick="quickMode('copy',this)">Copy</button>
+      <button class="qb-btn" onclick="quickMode('strategy',this)">Estrategia</button>
+      <button class="qb-btn" onclick="quickMode('market',this)">Análisis</button>
+      <button class="qb-btn" onclick="quickMode('social',this)">Social</button>
+      <button class="qb-btn" onclick="quickMode('ads',this)">Ads Script</button>
+      <button class="qb-btn" onclick="quickMode('email',this)">Email / WA</button>
+      <button class="qb-btn" onclick="quickMode('brand',this)">Branding</button>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-eyebrow">Solar Gard by Saint-Gobain · Los Cabos, BCS</div>
+        <div class="welcome-line"></div>
+        <h2 class="welcome-title">Tu Director de<br><span>Marketing</span></h2>
+        <div class="welcome-line"></div>
+        <p class="welcome-sub">Especializado en Defender Glass Los Cabos. Crea copy, estrategias, scripts y contenido de alto impacto para Instagram, Facebook, Google Ads y TikTok.</p>
+        <div class="suggestions">
+          <button class="sug-btn" onclick="sendSug('Crea un caption para Instagram sobre control de calor solar para una casa de lujo en Los Cabos. Tono premium, bilingüe.')">
+            <span class="sug-label">☀ Instagram</span>Caption control solar · casa de lujo
+          </button>
+          <button class="sug-btn" onclick="sendSug('Diseña una estrategia de campaña en Google Ads para película de seguridad dirigida a propiedades residenciales en Cabo San Lucas.')">
+            <span class="sug-label">◎ Google Ads</span>Estrategia película de seguridad
+          </button>
+          <button class="sug-btn" onclick="sendSug('Escribe un script de TikTok de 30 segundos que muestre la transformación antes y después de instalar Solar Gard en una casa.')">
+            <span class="sug-label">▷ TikTok</span>Script 30 seg · antes/después
+          </button>
+          <button class="sug-btn" onclick="sendSug('¿Cuál es el perfil del cliente ideal de Defender Glass en Los Cabos? Analiza segmentos: residencial, hotelero y comercial.')">
+            <span class="sug-label">◈ Mercado</span>Perfil del cliente ideal BCS
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-zone">
+      <div class="lang-row">
+        <button class="lang-btn active" onclick="setLang('es',this)">ES</button>
+        <button class="lang-btn" onclick="setLang('en',this)">EN</button>
+        <button class="lang-btn" onclick="setLang('bi',this)">Bilingüe</button>
+      </div>
+      <div class="input-box">
+        <textarea id="userInput" rows="1"
+          placeholder="Pídele al Director de MKT..."
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+      </div>
+      <div class="input-footer">
+        <span class="footer-info">Defender Glass · Solar Gard · Saint-Gobain</span>
+        <span class="footer-hint">Enter para enviar · Shift+Enter nueva línea</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =====================================================
+  // 🔧 CONFIGURA AQUÍ TU URL DE VERCEL DESPUÉS DEL DEPLOY
+  // Ejemplo: https://defender-proxy.vercel.app/api/chat
+  // =====================================================
+  const PROXY_URL = 'https://TU-PROYECTO.vercel.app/api/chat';
+
+  let currentMode = 'copy';
+  let currentLang = 'es';
+  let history = [];
+
+  const modes = {
+    copy: 'Actúa como Director de Copy & Contenido. Crea textos poderosos, storytelling emocional y mensajes de ventas para Defender Glass.',
+    strategy: 'Actúa como Director de Estrategia de Campañas. Diseña planes de campaña, objetivos, segmentación y KPIs para Defender Glass.',
+    market: 'Actúa como Analista de Mercado. Analiza tendencias, competencia, perfiles de cliente y oportunidades en Los Cabos y BCS.',
+    social: 'Actúa como Director de Redes Sociales. Crea calendarios de contenido, estrategias por plataforma y planes de engagement.',
+    ads: 'Actúa como Director Creativo. Escribe scripts de video y copy para anuncios en Instagram, Facebook, Google Ads y TikTok.',
+    email: 'Actúa como Director de Comunicaciones. Redacta emails de ventas, mensajes de WhatsApp Business y secuencias de seguimiento.',
+    brand: 'Actúa como Director de Branding. Desarrolla voz de marca, posicionamiento y propuesta de valor para Defender Glass.'
+  };
+
+  const langs = {
+    es: 'Responde siempre en español.',
+    en: 'Always respond in English.',
+    bi: 'Respond bilingually: provide copy in both Spanish and English, clearly labeled with 🇲🇽 and 🇺🇸.'
+  };
+
+  const SYSTEM = `Eres el Director de Marketing de Defender Glass Los Cabos, distribuidora autorizada de Solar Gard by Saint-Gobain.
+
+EMPRESA:
+- Defender Glass Los Cabos · Cabo San Lucas, BCS, México
+- Producto: Solar Gard by Saint-Gobain (películas de ventana premium)
+- Líneas: Control Solar, Seguridad, Privacidad, Residencial, Comercial/Arquitectónico
+- Tel: 52 5522784717 · Email: monicas@defenderglass.com
+- Garantía hasta 10 años · Presupuesto sin cargo · Cobertura total BCS
+
+DIFERENCIADORES CLAVE:
+- Rechaza hasta 99% rayos UV, hasta 82% calor solar, hasta 60% energía AC
+- Protección contra huracanes, robos, vandalismo, explosiones
+- Solar Gard = división de Saint-Gobain, líder mundial en construcción
+- Vendido en más de 90 países · Carbono negativo
+- Instalación profesional por equipo certificado
+
+MERCADO:
+- Clima extremo de BCS: calor intenso, humedad, salitre, huracanes
+- Audiencia: propietarios de casas de lujo, hoteles, negocios, desarrolladores inmobiliarios, expatriados
+- Fuerte mercado de real estate premium e internacional en Los Cabos
+
+CANALES: Instagram, Facebook, Google Ads, TikTok
+
+TESTIMONIOS REALES:
+- "Reduces the temperature in the house, prevents fading of furnishings" — Dave Anderson
+- "Our rooms were cooler. The mirrored feature assists greatly with daytime privacy" — Steven Streitz
+- "Helped to cool down the condo without having to put the air on" — Natalie Alexis
+
+TONO: Premium pero accesible · Técnico pero humano · Orientado a resultados · Storytelling de beneficios reales`;
+
+  function setMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function quickMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.qb-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function setLang(lang, btn) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+  function sendSug(txt) {
+    document.getElementById('userInput').value = txt;
+    sendMessage();
+  }
+  function hideWelcome() {
+    const w = document.getElementById('welcome');
+    if (w) w.remove();
+  }
+  function addMsg(role, html) {
+    hideWelcome();
+    const el = document.getElementById('messages');
+    const wrap = document.createElement('div');
+    wrap.className = `msg ${role}`;
+    const av = document.createElement('div');
+    av.className = 'msg-av';
+    av.textContent = role === 'user' ? '↗' : '◈';
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+    body.innerHTML = fmt(html);
+    wrap.appendChild(av);
+    wrap.appendChild(body);
+    el.appendChild(wrap);
+    el.scrollTop = el.scrollHeight;
+  }
+  function fmt(t) {
+    return t
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^#{1,3}\s(.+)$/gm, '<span class="sec">$1</span>')
+      .replace(/^---$/gm, '<div class="hr"></div>')
+      .replace(/^[•\-] (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>.*?<\/li>\n?)+/gs, '<ul>$&</ul>')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+  }
+  function showTyping() {
+    hideWelcome();
+    const el = document.getElementById('messages');
+    const wrap = document.createElement('div');
+    wrap.className = 'typing-wrap'; wrap.id = 'typing';
+    const av = document.createElement('div');
+    av.className = 'msg-av';
+    av.style.cssText = 'background:var(--accent-dim);border:1px solid var(--accent-border);color:var(--accent);width:32px;height:32px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px;';
+    av.textContent = '◈';
+    const bub = document.createElement('div');
+    bub.className = 'typing-bubble';
+    bub.innerHTML = '<div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div><span class="t-text">Analizando</span>';
+    wrap.appendChild(av); wrap.appendChild(bub);
+    el.appendChild(wrap); el.scrollTop = el.scrollHeight;
+  }
+  function removeTyping() {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+    document.getElementById('sendBtn').disabled = true;
+    input.value = ''; input.style.height = 'auto';
+    addMsg('user', text);
+    history.push({ role: 'user', content: text });
+    showTyping();
+    const fullSystem = `${SYSTEM}\n\nMODO ACTIVO: ${modes[currentMode]}\n\nIDIOMA: ${langs[currentLang]}`;
+    try {
+      const res = await fetch(PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: fullSystem,
+          messages: history
+        })
+      });
+      const data = await res.json();
+      removeTyping();
+      const reply = data.content?.[0]?.text || 'Error al obtener respuesta.';
+      history.push({ role: 'assistant', content: reply });
+      addMsg('ai', reply);
+    } catch (err) {
+      removeTyping();
+      addMsg('ai', '⚠ Error de conexión con el servidor. Verifica que el proxy de Vercel esté activo.');
+      console.error(err);
+    }
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+</script>
+</body>
+</html>
